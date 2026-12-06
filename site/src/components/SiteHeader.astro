@@ -29,6 +29,8 @@ const menu = [
   </a>
 
   <div class="hdr__right">
+    <!-- Spanish (Mexico) link: only shown to visitors who chose English (cookie set by the /mx/ language switch) -->
+    <a class="hdr__lang" href="/mx/" data-market="mx" hreflang="es-MX" lang="es" aria-label="Español (México)" hidden>ES</a>
     <a class="hdr__buy u-label" href="/#shop">Shop</a>
     <button class="hdr__bag cart-trigger" type="button" aria-label="Open cart" data-cart-bag>
       <svg viewBox="0 0 22 24" width="20" aria-hidden="true">
@@ -92,6 +94,12 @@ const menu = [
 
   .hdr__right { justify-self: end; display: flex; align-items: center; gap: clamp(0.9rem, 2vw, 1.6rem); }
   .hdr__buy { font-size: 0.78rem; }
+  .hdr__lang {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: inherit; opacity: 0.7; padding: 0.5rem 0.15rem;
+  }
+  .hdr__lang:hover { opacity: 1; }
+  .hdr__lang[hidden] { display: none; }
   .hdr__bag { position: relative; color: var(--ink); padding: 4px; }
   /* the vendor cart opens only when the click target itself has .cart-trigger */
   .hdr__bag > * { pointer-events: none; }
@@ -249,4 +257,20 @@ const menu = [
 <script>
   import { initCartDot } from "../lib/cart-dot";
   initCartDot();
+</script>
+
+<script>
+  // Show the "ES" link to visitors who chose English, and remember the choice when they switch back.
+  (() => {
+    const link = document.querySelector<HTMLAnchorElement>(".hdr__lang[data-market]");
+    if (!link) return;
+    try {
+      if (/(?:^|;\s*)estrato-market=us/.test(document.cookie)) link.hidden = false;
+    } catch {}
+    link.addEventListener("click", () => {
+      try {
+        document.cookie = "estrato-market=mx; path=/; max-age=31536000; samesite=lax";
+      } catch {}
+    });
+  })();
 </script>

@@ -28,7 +28,11 @@ const menu = [
   </a>
 
   <div class="hdr__right">
-    <a class="hdr__market" href="/" data-market="us" hreflang="en" lang="en">EN</a>
+    <p class="hdr__lang" role="group" aria-label="Idioma">
+      <span class="hdr__lang-on" aria-current="true" lang="es">ES</span>
+      <span aria-hidden="true">/</span>
+      <a href="/" data-market="us" hreflang="en" lang="en" aria-label="English (United States)">EN</a>
+    </p>
     <a class="hdr__buy u-label" href="/mx/#shop">Comprar</a>
     <button class="hdr__bag cart-trigger" type="button" aria-label="Abrir carrito" data-cart-bag>
       <svg viewBox="0 0 22 24" width="20" aria-hidden="true">
@@ -206,13 +210,16 @@ const menu = [
     .drawer__scrim, .drawer__panel { transition: none; }
   }
 
-  .hdr__market, .drawer__market {
-    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em;
-    text-transform: uppercase; color: inherit; opacity: 0.7;
+  .hdr__lang, .drawer__market {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: inherit;
   }
-  .hdr__market:hover, .drawer__market:hover { opacity: 1; }
-  .drawer__market { display: inline-block; margin-top: 1.25rem; }
-  @media (max-width: 620px) { .hdr__market { display: none; } }
+  .hdr__lang { display: flex; align-items: center; gap: 0.45em; margin: 0; }
+  .hdr__lang a { color: inherit; opacity: 0.6; padding: 0.5rem 0.15rem; }
+  .hdr__lang a:hover { opacity: 1; }
+  .hdr__lang-on { border-bottom: 1.5px solid currentColor; padding-bottom: 0.1em; }
+  .drawer__market { display: inline-block; margin-top: 1.25rem; opacity: 0.7; }
+  .drawer__market:hover { opacity: 1; }
 </style>
 
 <script>
