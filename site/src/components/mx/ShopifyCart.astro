@@ -1,0 +1,216 @@
+---
+/* Mexico storefront cart: a slide-out drawer on our own site, backed by the Shopify Storefront API
+   (see src/lib/shopify.ts). It replaces the Bottle Nexus widget on /mx/.
+   Contract used by the page components:
+     [data-shopify-add][data-qty="N"]   add N bottles, then open the drawer
+     [data-shopify-amount][data-qty]    filled with the number for N bottles ("299.00")
+     [data-shopify-price][data-qty]     filled with the full price for N bottles ("$299.00 MXN")
+     .cart-trigger                      opens the drawer
+     [data-cart-bag]                    gets data-has-items when the cart is not empty */
+---
+
+<div class="cd" id="cart-drawer" hidden>
+  <div class="cd__scrim" data-cart-close></div>
+  <aside class="cd__panel" role="dialog" aria-modal="true" aria-labelledby="cd-title">
+    <div class="cd__top">
+      <h2 id="cd-title">Tu carrito</h2>
+      <button class="cd__x" type="button" aria-label="Cerrar carrito" data-cart-close>
+        <svg viewBox="0 0 20 20" width="18" aria-hidden="true"><path d="M2 2l16 16M18 2L2 18" stroke="currentColor" stroke-width="1.6" /></svg>
+      </button>
+    </div>
+
+    <p class="cd__empty" data-cart-empty>Tu carrito está vacío.</p>
+    <ul class="cd__lines" data-cart-lines></ul>
+
+    <div class="cd__foot" data-cart-foot hidden>
+      <p class="cd__sub"><span>Subtotal</span><strong data-cart-subtotal></strong></p>
+      <p class="cd__note">El envío y los impuestos se calculan al pagar.</p>
+      <a class="cd__checkout" href="#" data-cart-checkout>Finalizar compra</a>
+    </div>
+    <p class="cd__msg" data-cart-msg role="status" hidden></p>
+  </aside>
+</div>
+
+<style is:global>
+  .cd { position: fixed; inset: 0; z-index: 90; }
+  .cd[hidden] { display: none; }
+  .cd__scrim { position: absolute; inset: 0; background: rgb(23 19 16 / 0.55); }
+  .cd__panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+    background: var(--cream, #f1e7d8); color: var(--ink, #171310);
+    display: flex; flex-direction: column; padding: 1.25rem 1.25rem 1.5rem;
+    box-shadow: -12px 0 40px rgb(0 0 0 / 0.25); overflow-y: auto;
+  }
+  .cd__top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1rem; border-bottom: 1px solid var(--line, #cdbfa6); }
+  .cd__top h2 { font-family: var(--font-display); text-transform: uppercase; font-size: 1.6rem; line-height: 1; }
+  .cd__x { color: inherit; padding: 0.5rem; }
+  .cd__empty { margin-top: 2rem; font-family: var(--font-mono); font-size: 0.85rem; }
+  .cd__lines { list-style: none; margin: 0; padding: 0; }
+  .cd__line { display: grid; grid-template-columns: 64px 1fr auto; gap: 0.9rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line, #cdbfa6); }
+  .cd__line img { width: 64px; height: 64px; object-fit: contain; background: #e9dcc6; }
+  .cd__name { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+  .cd__unit { font-family: var(--font-mono); font-size: 0.75rem; opacity: 0.7; margin-top: 0.15rem; }
+  .cd__qty { display: inline-flex; align-items: center; margin-top: 0.5rem; border: 1px solid var(--line, #cdbfa6); }
+  .cd__qty button { width: 2rem; height: 2rem; font-size: 1rem; color: inherit; }
+  .cd__qty span { min-width: 2rem; text-align: center; font-family: var(--font-mono); font-size: 0.85rem; }
+  .cd__lineprice { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+  .cd__foot { margin-top: auto; padding-top: 1.25rem; }
+  .cd__sub { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .cd__note { margin-top: 0.4rem; font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.7; }
+  .cd__checkout {
+    display: block; margin-top: 1rem; text-align: center; padding: 1em 1.4em;
+    background: var(--rust, #a63b22); color: var(--cream-warm, #f4ecdd);
+    font-family: var(--font-mono); font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.78rem;
+  }
+  .cd__checkout:hover { background: var(--rust-dark, #8a2f1a); }
+  .cd__msg { margin-top: 1rem; font-family: var(--font-mono); font-size: 0.78rem; color: var(--rust, #a63b22); }
+</style>
+
+<script>
+  import {
+    SHOPIFY, shopifyReady, fetchProduct, getCart, createCart, addLine, setLineQuantity,
+    formatMoney, formatAmount,
+    type Cart, type Product,
+  } from "../../lib/shopify";
+
+  const KEY = "estrato-mx-cart";
+  const drawer = document.getElementById("cart-drawer") as HTMLElement;
+  const q = <T extends Element>(s: string) => drawer.querySelector<T>(s)!;
+  const linesEl = q<HTMLUListElement>("[data-cart-lines]");
+  const emptyEl = q<HTMLElement>("[data-cart-empty]");
+  const footEl = q<HTMLElement>("[data-cart-foot]");
+  const subEl = q<HTMLElement>("[data-cart-subtotal]");
+  const checkoutEl = q<HTMLAnchorElement>("[data-cart-checkout]");
+  const msgEl = q<HTMLElement>("[data-cart-msg]");
+
+  let product: Product | null = null;
+  let cart: Cart | null = null;
+  let lastFocus: HTMLElement | null = null;
+
+  const say = (text: string) => { msgEl.textContent = text; msgEl.hidden = !text; };
+
+  const open = () => {
+    lastFocus = document.activeElement as HTMLElement;
+    drawer.hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    drawer.querySelector<HTMLElement>(".cd__x")?.focus();
+    document.addEventListener("keydown", onKey);
+  };
+  const close = () => {
+    drawer.hidden = true;
+    document.documentElement.style.overflow = "";
+    document.removeEventListener("keydown", onKey);
+    lastFocus?.focus();
+  };
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+
+  const render = () => {
+    const n = cart?.totalQuantity ?? 0;
+    document.querySelectorAll<HTMLElement>("[data-cart-bag]").forEach((bag) => {
+      bag.toggleAttribute("data-has-items", n > 0);
+      bag.setAttribute("aria-label", n > 0 ? `Abrir carrito (${n} ${n === 1 ? "artículo" : "artículos"})` : "Abrir carrito");
+    });
+    linesEl.innerHTML = "";
+    emptyEl.hidden = n > 0;
+    footEl.hidden = n === 0;
+    if (!cart || n === 0) return;
+    for (const l of cart.lines) {
+      const li = document.createElement("li");
+      li.className = "cd__line";
+      li.innerHTML = `
+        ${l.image ? `<img src="${l.image}" alt="" />` : "<span></span>"}
+        <div>
+          <p class="cd__name"></p>
+          <p class="cd__unit">${formatMoney(l.unit)} c/u</p>
+          <div class="cd__qty">
+            <button type="button" data-dec aria-label="Quitar uno">−</button>
+            <span>${l.quantity}</span>
+            <button type="button" data-inc aria-label="Agregar uno">+</button>
+          </div>
+        </div>
+        <p class="cd__lineprice">${formatMoney(l.total)}</p>`;
+      li.querySelector(".cd__name")!.textContent = l.title;
+      li.querySelector("[data-dec]")!.addEventListener("click", () => change(l.id, l.quantity - 1));
+      li.querySelector("[data-inc]")!.addEventListener("click", () => change(l.id, l.quantity + 1));
+      linesEl.appendChild(li);
+    }
+    subEl.textContent = formatMoney(cart.subtotal);
+    checkoutEl.href = cart.checkoutUrl;
+  };
+
+  const save = (c: Cart | null) => {
+    cart = c;
+    try { c ? localStorage.setItem(KEY, c.id) : localStorage.removeItem(KEY); } catch {}
+    render();
+  };
+
+  async function change(lineId: string, qty: number) {
+    if (!cart) return;
+    try { say(""); save(await setLineQuantity(cart.id, lineId, qty)); }
+    catch { say("No pudimos actualizar el carrito. Inténtalo de nuevo."); }
+  }
+
+  async function add(qty: number) {
+    if (!product) throw new Error("no product");
+    if (cart) {
+      try { save(await addLine(cart.id, product.variantId, qty)); return; } catch { /* cart expired: make a new one */ }
+    }
+    save(await createCart(product.variantId, qty));
+  }
+
+  // Fill every price slot from the live Shopify price.
+  const paintPrices = () => {
+    if (!product) return;
+    document.querySelectorAll<HTMLElement>("[data-shopify-price],[data-shopify-amount]").forEach((el) => {
+      const qty = Math.max(1, Number(el.dataset.qty) || 1);
+      const m = { amount: String(Number(product!.price.amount) * qty), currencyCode: product!.price.currencyCode };
+      el.textContent = el.hasAttribute("data-shopify-amount") ? formatAmount(m) : formatMoney(m);
+    });
+  };
+
+  document.addEventListener("click", async (event) => {
+    const target = event.target as Element | null;
+    if (target?.closest("[data-cart-close]")) return close();
+    if (target?.closest(".cart-trigger")) { event.preventDefault(); return open(); }
+
+    const btn = target?.closest<HTMLButtonElement>("[data-shopify-add]");
+    if (!btn || btn.disabled) return;
+    event.preventDefault();
+    const qty = Math.max(1, Number(btn.dataset.qty) || 1);
+    const original = btn.textContent;
+    const reset = (ms: number) => setTimeout(() => { btn.textContent = original; btn.disabled = false; btn.removeAttribute("aria-busy"); }, ms);
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    btn.textContent = "Agregando…";
+    try {
+      await add(qty);
+      btn.textContent = "Agregado";
+      reset(1200);
+      say("");
+      open();
+    } catch (err) {
+      console.error("Add to cart failed", err);
+      btn.textContent = "Inténtalo de nuevo";
+      reset(2500);
+    }
+  });
+
+  (async () => {
+    if (!shopifyReady()) {
+      // Store details are not filled in yet (src/lib/shopify.ts): keep the page usable, buy buttons off.
+      document.querySelectorAll<HTMLButtonElement>("[data-shopify-add]").forEach((b) => {
+        b.disabled = true;
+        b.textContent = "Muy pronto";
+      });
+      return;
+    }
+    try {
+      product = await fetchProduct();
+      paintPrices();
+      const id = localStorage.getItem(KEY);
+      if (id) save(await getCart(id));
+    } catch (err) {
+      console.error("Shopify load failed", err);
+    }
+  })();
+</script>
