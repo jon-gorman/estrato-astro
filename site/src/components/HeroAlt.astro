@@ -3,6 +3,7 @@ import { Image, getImage } from "astro:assets";
 import scene from "../assets/hero/alt-scene.png";
 import accent from "../assets/flourish/new.png";
 import center from "../assets/flourish/center.png";
+import { BOTTLE_PRICE_STR } from "../lib/bottlenexus";
 
 const Plus = `<svg viewBox="0 0 18 18" width="14" aria-hidden="true"><path d="M9 0v18M0 9h18" stroke="currentColor" stroke-width="1"/></svg>`;
 
@@ -38,7 +39,7 @@ const poster = await getImage({ src: scene, width: 1300, format: "webp" });
           </p>
           <p class="heroalt__price">
             {/* GUARDRAIL: qualified "From" pending a live Bottle Nexus price feed — see report */}
-            <span class="heroalt__from">From</span> <span class="heroalt__cur">$</span>16.99
+            <span class="heroalt__from">From</span> <span class="heroalt__cur">$</span>{BOTTLE_PRICE_STR}
           </p>
           <button class="heroalt__cta" type="button" data-bn-add data-bn-qty="1">Add to cart</button>
           <a class="heroalt__find" href="#cocktails">Mix a drink <span aria-hidden="true">&#8594;</span></a>

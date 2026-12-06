@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import wordmark from "../assets/brand/wordmark-ink.png";
 import wordmarkCream from "../assets/brand/wordmark-cream.png";
+import { BOTTLE_PRICE_STR } from "../lib/bottlenexus";
 
 /* Top bar + slide-out menu. Sits above the hero frame, on the cream. */
 const menu = [
@@ -63,7 +64,7 @@ const menu = [
     </ul>
 
     <div class="drawer__foot">
-      <p class="drawer__price"><span class="drawer__from">From $</span>16.99</p>
+      <p class="drawer__price"><span class="drawer__from">From $</span>{BOTTLE_PRICE_STR}</p>
       <a class="drawer__cta" href="/#shop" data-drawer-close>Shop Estrato</a>
     </div>
   </nav>

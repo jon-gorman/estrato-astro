@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import raffle from "../assets/events/raffle-cooler-b.jpg";
-import { BOTTLE_PRICE } from "../lib/bottlenexus";
+import { BOTTLE_PRICE_STR } from "../lib/bottlenexus";
 
 /* QR landing page for Austin Tequila Fest 2026 (Sat Oct 31, Casa Chapala). The festival name is the
    event's own name; the product itself is never described as tequila. */
@@ -29,7 +29,7 @@ const facts = [
       </dl>
       {/* Add-to-cart is the shared [data-bn-add] handler (BottleNexus.astro): adds a bottle, opens the cart. */}
       <div class="ev__buy">
-        <button class="ev__buybtn" type="button" data-bn-add data-bn-qty="1">Buy now · ${BOTTLE_PRICE}</button>
+        <button class="ev__buybtn" type="button" data-bn-add data-bn-qty="1">Buy now · ${BOTTLE_PRICE_STR}</button>
         <a class="ev__more" href="/#shop">More bottle options</a>
       </div>
     </div>

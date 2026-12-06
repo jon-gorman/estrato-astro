@@ -3,6 +3,7 @@ import { Image, getImage } from "astro:assets";
 import clusterDesktop from "../assets/hero/cluster-desktop.png";
 import clusterMobile from "../assets/hero/cluster-mobile.png";
 import flourish from "../assets/hero/flourish-acanthus.png";
+import { BOTTLE_PRICE_STR } from "../lib/bottlenexus";
 
 const ticks = ["tl", "tr", "bl", "br", "ml", "mr"] as const;
 
@@ -69,7 +70,7 @@ const mobileSrcset = mobileWebp.srcSet.attribute || mobileWebp.src;
             <li>750 ml</li>
           </ul>
           <div class="hero__buyrow">
-            <p class="hero__price"><span class="hero__cur">$</span>16.99</p>
+            <p class="hero__price"><span class="hero__cur">$</span>{BOTTLE_PRICE_STR}</p>
             <a class="hero__cta" href="#where-to-buy">Buy a bottle</a>
           </div>
         </div>

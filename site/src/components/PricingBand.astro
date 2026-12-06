@@ -4,13 +4,15 @@ import bottle from "../assets/products/bottle-750.png";
 import threePack from "../assets/products/three-pack.png";
 import sixBottles from "../assets/products/twelve-pack.png";
 
-/* $16.99 per bottle, flat — no bulk discount. Each tier adds the same Bottle
+import { BOTTLE_PRICE, money } from "../lib/bottlenexus";
+
+/* Flat per-bottle price (src/lib/bottlenexus.ts), no bulk discount. Each tier adds the same Bottle
    Nexus product (7652) at the given quantity. */
 const tiers = [
-  { size: "One Bottle", price: "$16.99", qty: 1, img: bottle },
-  { size: "Three Bottles", price: "$50.97", qty: 3, img: threePack },
-  { size: "Six Bottles", price: "$101.94", qty: 6, img: sixBottles },
-];
+  { size: "One Bottle", qty: 1, img: bottle },
+  { size: "Three Bottles", qty: 3, img: threePack },
+  { size: "Six Bottles", qty: 6, img: sixBottles },
+].map((t) => ({ ...t, price: `$${money(BOTTLE_PRICE * t.qty)}` }));
 ---
 
 <section class="tiers" id="shop">

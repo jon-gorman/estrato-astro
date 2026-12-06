@@ -17,7 +17,7 @@ export const content = {
 
   // Third-party review used for flavor + tasting language. Attributed, paraphrased (not a
   // verbatim quote). NOTE: Agave Matchmaker reviewed "Estrato Blanco (Still Strength)" —
-  // confirm that is the same liquid as the $16.99 750 ml Estrato Indigo before running ads,
+  // confirm that is the same liquid as the 750 ml Estrato Indigo before running ads,
   // and that the reviewer is fine with being cited. Avoid linking: that site may label the
   // product "tequila", which conflicts with this page.
   review: {
@@ -76,7 +76,7 @@ export const content = {
 
   // serving suggestion + tasting note for "Can I drink it straight?"
   straight: "Naturally smooth and well balanced, Estrato is equally enjoyable neat, lightly chilled, or as the foundation of cocktails that preserve the true character of the agave." as string | null, // from the approved "Character" note
-  // substantiated reason for the $16.99 price
+  // substantiated reason for the per-bottle price (set in src/lib/bottlenexus.ts)
   priceReason: "Great agave shouldn't come with a markup. Estrato is distilled in Tequila, Jalisco from mature agave using a traditional process, priced so you can actually make it your go-to. Craft for the everyday pour." as string | null,
   // delivery availability and timing (shipping cost shows at checkout)
   delivery: null as string | null,

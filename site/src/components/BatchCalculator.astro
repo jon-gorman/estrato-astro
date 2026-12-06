@@ -25,7 +25,7 @@
    starting list); the controls come alive when the script runs. */
 import { RECIPES, RECIPE_ORDER, DRINKS_OPTIONS, PEOPLE_MIN, PEOPLE_MAX } from "../data/batch-recipes";
 import { compute, rowsHtml, extrasHtml, bottleLabel, clampPeople, clampDrinks, fmt } from "../lib/batch-calc";
-import { BOTTLE_PRICE, PAIR_QTY } from "../lib/bottlenexus";
+import { BOTTLE_PRICE_STR, PAIR_PRICE_STR, PAIR_QTY } from "../lib/bottlenexus";
 
 interface Props {
   recipe?: string;
@@ -98,7 +98,7 @@ const r = compute(startKey, clampPeople(people), clampDrinks(drinks));
     </button>
     {pair && (
       <p class="bc__pair" data-bc="pair" hidden={r.bottles >= PAIR_QTY}>
-        One for this gathering. Another for next time. <strong>Two bottles &middot; ${(BOTTLE_PRICE * PAIR_QTY).toFixed(2)}</strong>
+        One for this gathering. Another for next time. <strong>Two bottles &middot; ${PAIR_PRICE_STR}</strong>
       </p>
     )}
   </div>
@@ -112,7 +112,7 @@ const r = compute(startKey, clampPeople(people), clampDrinks(drinks));
   )}
 
   <p class="bc__fine">
-    A 750&nbsp;ml bottle makes about <span data-bc="perbottle">{r.perBottle}</span> drinks at <span data-bc="pour">{fmt(r.pourOz)}</span>&nbsp;oz of Estrato. ${BOTTLE_PRICE} per bottle.{pair ? " Shipping and tax additional." : ""} Please enjoy responsibly.
+    A 750&nbsp;ml bottle makes about <span data-bc="perbottle">{r.perBottle}</span> drinks at <span data-bc="pour">{fmt(r.pourOz)}</span>&nbsp;oz of Estrato. ${BOTTLE_PRICE_STR} per bottle.{pair ? " Shipping and tax additional." : ""} Please enjoy responsibly.
   </p>
   <a class="bc__link" data-bc="link" href={r.recipe.href} hidden={!r.recipe.href}>Full recipe &rarr;</a>
 </section>

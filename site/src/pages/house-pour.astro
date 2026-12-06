@@ -7,7 +7,7 @@ import LandingFooter from "../components/LandingFooter.astro";
 import Pending from "../components/Pending.astro";
 import BatchCalculator from "../components/BatchCalculator.astro";
 import CustomerQuotes from "../components/CustomerQuotes.astro";
-import { BOTTLE_PRICE, CART_MINIMUM, PAIR_QTY } from "../lib/bottlenexus";
+import { BOTTLE_PRICE_STR, PAIR_PRICE_STR, CART_MINIMUM, PAIR_QTY } from "../lib/bottlenexus";
 import { content } from "../data/house-pour";
 
 import hero from "../assets/house/hero-dinner.jpg";
@@ -96,7 +96,7 @@ const reviewFull = r
   : null;
 const live = content.publish;
 // Bottle Nexus needs a $29.99 cart minimum, so every buy button on this page adds the two-bottle pair.
-const pairPrice = (BOTTLE_PRICE * PAIR_QTY).toFixed(2);
+const pairPrice = PAIR_PRICE_STR;
 
 const faqs: { q: string; a?: string; cite?: string; pending?: string | null; fallback?: string; link?: [string, string][] }[] = [
   {
@@ -121,7 +121,7 @@ const faqs: { q: string; a?: string; cite?: string; pending?: string | null; fal
     pending: content.straight,
   },
   { q: "Is there an online minimum?", a: `Online checkout requires a $${CART_MINIMUM} merchandise minimum. Two bottles total $${pairPrice}.` },
-  { q: "Why is it $16.99?", a: content.priceReason ?? undefined, fallback: content.priceReason ? undefined : "A substantiated explanation of the price from the brand. Do not attribute savings to certification or sourcing without confirmation." },
+  { q: `Why is it $${BOTTLE_PRICE_STR}?`, a: content.priceReason ?? undefined, fallback: content.priceReason ? undefined : "A substantiated explanation of the price from the brand. Do not attribute savings to certification or sourcing without confirmation." },
   {
     q: "Where can I order it, and what does shipping cost?",
     a: "Order online through the Estrato cart. Shipping is calculated at checkout, before you pay. Online orders are processed and fulfilled by licensed third-party retailers in the Bottle Nexus network, and shipping availability varies by state.",
@@ -141,7 +141,7 @@ const open = [
 
 <Base
   title="Meet your next house pour — Estrato"
-  description="Estrato is a 100% blue agave spirit for the cocktails you love to make and share. $16.99 per bottle."
+  description={`Estrato is a 100% blue agave spirit for the cocktails you love to make and share. $${BOTTLE_PRICE_STR} per bottle.`}
   noindex
 >
   <div class="hp" id="top">
@@ -165,7 +165,7 @@ const open = [
             <p class="hp-hero__lede">Batch margaritas for your next get-together.</p>
             <p class="hp-hero__eyebrow">100% Blue Weber Agave &ndash; Additive Free &ndash; Produced in Jalisco</p>
             <p class="hp-hero__price"><span class="hp-hero__per">Two bottles &mdash;</span> <span class="hp-hero__cur">$</span>{pairPrice}</p>
-            <p class="hp-hero__each">${BOTTLE_PRICE} per bottle &middot; Shipping and tax additional.</p>
+            <p class="hp-hero__each">${BOTTLE_PRICE_STR} per bottle &middot; Shipping and tax additional.</p>
             <button class="hp-btn" type="button" data-bn-add data-bn-qty={PAIR_QTY}>Get the two-bottle pair <span aria-hidden="true">&#8594;</span></button>
             <p class="hp-hero__fine">
               750 ml{content.abv ? ` · ${content.abv}` : ""}
@@ -220,7 +220,7 @@ const open = [
               <div class="hp-prod__buy">
                 <p class="hp-prod__price"><small>Two bottles &mdash;</small> <span>$</span>{pairPrice}</p>
                 <button class="hp-btn" type="button" data-bn-add data-bn-qty={PAIR_QTY}>Get the two-bottle pair <span aria-hidden="true">&#8594;</span></button>
-                <p class="hp-prod__each">${BOTTLE_PRICE} per bottle &middot; Shipping and tax additional.</p>
+                <p class="hp-prod__each">${BOTTLE_PRICE_STR} per bottle &middot; Shipping and tax additional.</p>
               </div>
             </div>
           </div>
