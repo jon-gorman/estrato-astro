@@ -1,7 +1,6 @@
 ---
 /* Estrato México — Spanish home page with a Shopify cart (instead of Bottle Nexus).
    Visitors in Mexico are sent here by functions/_middleware.ts; everyone else sees the US site at "/".
-   noindex + no hreflang until the Mexico store is open to the public (add both back at launch).
    Prices come live from Shopify (src/lib/shopify.ts, still needs the store domain + token + product handle). */
 import Base from "../../layouts/Base.astro";
 import AgeGate from "../../components/mx/AgeGate.astro";
@@ -25,7 +24,6 @@ import ShopifyCart from "../../components/mx/ShopifyCart.astro";
 
 <Base
   market="mx"
-  noindex
   title="Estrato — Destilado de agave mexicano"
   description="Estrato es un destilado de agave mexicano hecho para mezclar. 100% agave azul Weber, sin aditivos."
 >

@@ -19,6 +19,10 @@ const mx = market === "mx";
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og-image.png", Astro.site).href;
+// the US home page and the Spanish Mexico home page point at each other for search engines
+const alternates = ["/", "/mx/"].includes(Astro.url.pathname)
+  ? [["en", new URL("/", Astro.site).href], ["es-MX", new URL("/mx/", Astro.site).href], ["x-default", new URL("/", Astro.site).href]]
+  : [];
 ---
 
 <!doctype html>
@@ -33,6 +37,7 @@ const ogImage = new URL("/og-image.png", Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates.map(([hl, href]) => <link rel="alternate" hreflang={hl} href={href} />)}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Estrato" />
