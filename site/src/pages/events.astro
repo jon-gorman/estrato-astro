@@ -6,21 +6,22 @@ import SiteFooter from "../components/SiteFooter.astro";
 import raffle from "../assets/events/raffle-cooler-b.jpg";
 import { BOTTLE_PRICE_STR } from "../lib/bottlenexus";
 
-/* QR landing page for Austin Tequila Fest 2026 (Sat Oct 31, Casa Chapala). The festival name is the
-   event's own name; the product itself is never described as tequila. */
+/* Online raffle landing page (used in a paid ad). Started as the Austin Tequila Fest QR page (Oct 31);
+   now runs online until Fri, Dec 11. Entry deadline only: never a drawing date ("the winner will be notified").
+   The product itself is never described as tequila. */
 const facts = [
-  { k: "When", v: "Sat, Oct 31 · 6–10 PM" },
-  { k: "Where", v: "Casa Chapala, 9041 Research Blvd. #100, Austin" },
+  { k: "Enter by", v: "Fri, Dec 11" },
+  { k: "Where", v: "Online, right here" },
   { k: "Who", v: "21+ only" },
 ];
 ---
 
-<Base title="Cooler and Glasses Raffle — Estrato" description="Enter the Estrato raffle at Austin Tequila Fest 2026 for a chance to win a cooler and a set of four Estrato glasses.">
+<Base title="Cooler and Glasses Raffle — Estrato" description="Enter the Estrato raffle by Friday, Dec 11 for a chance to win a cooler and a set of four Estrato glasses.">
   <SiteHeader />
 
   <section class="ev">
     <div class="ev__hero">
-      <p class="ev__eyebrow">Austin Tequila Fest 2026</p>
+      <p class="ev__eyebrow">Enter online · Ends Dec 11</p>
       <h1 class="ev__title">Cooler and<br />Glasses Raffle</h1>
       <dl class="ev__facts">
         {facts.map((f) => (
@@ -49,7 +50,7 @@ const facts = [
 
         <div class="ev__panel">
           <h2 class="ev__panelhead">Enter to win</h2>
-          <p class="ev__sub">Add your details and you're in the draw. The winner will be notified.</p>
+          <p class="ev__sub">Add your details by Friday, Dec 11 and you're in the draw. The winner will be notified.</p>
 
           <form class="ev__form" id="events-form" novalidate>
             <div class="ev__field">
@@ -268,7 +269,7 @@ const facts = [
   }
   @media (max-width: 600px) {
     .ev__facts { grid-template-columns: 1fr 1fr; gap: 0.8rem 1rem; }
-    .ev__facts > div:nth-child(2) { grid-column: 1 / -1; order: 3; } /* long address goes full width, below When / Who */
+    .ev__facts > div:nth-child(2) { grid-column: 1 / -1; order: 3; } /* "Where" goes full width, below Enter by / Who */
   }
 </style>
 
