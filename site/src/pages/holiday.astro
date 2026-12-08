@@ -1,0 +1,457 @@
+---
+/* /holiday/ — paid-ads landing page for the holiday two-bottle pair ("One to give. One for you.").
+   Same offer and cart as /house-pour/: every buy button adds exactly PAIR_QTY bottles through the shared
+   [data-bn-add] handler (BottleNexus.astro), and the price comes from src/lib/bottlenexus.ts.
+   GUARDRAILS (holiday brief): not a discount (no "save", no crossed-out price); bottles only, no glassware or
+   gift packaging included (the ribbon is styling); no Christmas-delivery promise without a confirmed cutoff.
+   Never call the product tequila. */
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
+import Base from "../layouts/Base.astro";
+import LandingHeader from "../components/LandingHeader.astro";
+import LandingFooter from "../components/LandingFooter.astro";
+import { BOTTLE_PRICE_STR, PAIR_PRICE_STR, PAIR_QTY } from "../lib/bottlenexus";
+
+// hero = the cream-and-red ribbon ad creative ("Holiday Pair - Dec 2026/01-one-to-give-gift-pair.png").
+// It has the price baked in: if the price changes, replace this image along with the ads.
+import hero from "../assets/holiday/hero.jpg";
+import table from "../assets/holiday/margarita-table.jpg";
+import pour from "../assets/people/pour.png";
+import stir from "../assets/people/stir.png";
+import serve from "../assets/people/serve.png";
+import { content } from "../data/house-pour";
+
+const m = (await getEntry("cocktails", "margarita"))!.data;
+const recipe = m.build.map((b) => `${b.amount} ${b.item.charAt(0).toLowerCase() + b.item.slice(1)}`.replace(/estrato/i, "Estrato"));
+
+const facts = [
+  { k: "Agave", v: "100% Blue Weber agave" },
+  { k: "Additives", v: "Additive free" },
+  { k: "Made", v: "Double-distilled in Tequila, Jalisco" },
+];
+
+// Testimonials: only quotes with confirmed names (data/house-pour.ts). Quotes that mention a price are left out
+// so nothing on this page disagrees with the current $${BOTTLE_PRICE_STR} (Danielle R.'s quote cites the old $16.99).
+const quotes: { quote: string; by: string; role?: string }[] = [
+  ...content.customerQuotes.filter((q): q is { quote: string; by: string } => !!q.by && !q.quote.includes("$")),
+  ...(content.testimonial.quote && content.testimonial.name
+    ? [{ quote: content.testimonial.quote, by: content.testimonial.name, role: "Bartender" }]
+    : []),
+];
+
+// Brand photography of a bartender at work (same frames as the home page's "Behind the glass").
+// Not an account testimonial: never caption these with a quote-giver's name.
+const barFrames = [
+  { step: "Pour", img: pour, alt: "Bartender measuring Estrato from a jigger" },
+  { step: "Stir", img: stir, alt: "Bartender stirring a cocktail" },
+  { step: "Serve", img: serve, alt: "Bartender presenting a finished cocktail" },
+];
+
+const links: [string, string][] = [["The spirit", "#spirit"], ["Reviews", "#reviews"], ["Shipping", "#shipping"]];
+const fine = "Bottles only. Shipping and tax additional, calculated at checkout. 21+.";
+---
+
+<Base
+  title="One to give. One for you. The Estrato Holiday Pair"
+  description={`Two 750 mL bottles of Estrato for $${PAIR_PRICE_STR} ($${BOTTLE_PRICE_STR} per bottle). One for someone on your list, one for your own holiday margaritas.`}
+  noindex
+>
+  <div class="hl" id="top">
+    <LandingHeader links={links} faq={null} cta="Get the Holiday Pair" />
+
+    <main>
+      <!-- HERO -->
+      <section class="hl-hero">
+        <div class="hl-hero__copy">
+          <p class="hl-eyebrow">The Estrato Holiday Pair</p>
+          <h1 class="hl-hero__title">One to give.<br /><span>One for you.</span></h1>
+          <p class="hl-hero__lede">
+            One bottle for someone on your list. One for your own holiday margaritas.
+            Give good spirits&mdash;and keep good spirits.
+          </p>
+        </div>
+
+        <figure class="hl-hero__art">
+          <Image class="hl-hero__creative" src={hero} alt={`Two Estrato Indigo bottles, one tied with a red ribbon, beside a margarita on a cream background. Text: One to give. One for you. 2 bottles, $${PAIR_PRICE_STR}. 100% Blue Weber agave.`} widths={[560, 840, 1122]} sizes="(max-width: 860px) 100vw, 46vw" loading="eager" />
+          <figcaption class="hl-hero__note">Ribbon and glassware shown for holiday styling. Gift wrap and glasses not included.</figcaption>
+        </figure>
+
+        <div class="hl-offer">
+          <p class="hl-offer__label">Two 750 <span class="nc">mL</span> bottles for</p>
+          <p class="hl-offer__price"><span class="hl-offer__cur">$</span>{PAIR_PRICE_STR}</p>
+          <p class="hl-offer__each">${BOTTLE_PRICE_STR} per bottle</p>
+          <button class="hl-btn" type="button" data-bn-add data-bn-qty={PAIR_QTY}>Get the Holiday Pair <span aria-hidden="true">&#8594;</span></button>
+          <p class="hl-fine">{fine}</p>
+        </div>
+      </section>
+
+      <!-- SHIPPING, up front -->
+      <section class="hl-ship" id="shipping" aria-labelledby="ship-h">
+        <h2 class="hl-ship__h" id="ship-h">Shipping, before you buy</h2>
+        <dl class="hl-ship__grid">
+          <div><dt>Cost</dt><dd>Shipping and tax are calculated from your address and shown in your cart and at checkout, before you pay.</dd></div>
+          <div><dt>Where</dt><dd>Ships to most states. Not currently shipping to Arkansas, Michigan, Mississippi, Montana, or Utah.</dd></div>
+          <div><dt>Delivery</dt><dd>Delivery times depend on the retailer, carrier, and your location. An adult 21+ may need to sign. <a href="/shipping-returns/">Shipping &amp; Returns</a></dd></div>
+        </dl>
+      </section>
+
+      <!-- PRODUCT STORY -->
+      <section class="hl-story" id="spirit">
+        <figure class="hl-story__media">
+          <Image src={table} alt="Two Estrato bottles beside two salt-rimmed margaritas with lime wheels and a pitcher on a sunlit table, with string lights on the wall behind" widths={[500, 800, 1248]} sizes="(max-width: 860px) 100vw, 44vw" />
+          <figcaption>Glassware and serving pieces shown for styling; not included.</figcaption>
+        </figure>
+        <div class="hl-story__copy">
+          <p class="hl-eyebrow">What&rsquo;s in the bottle</p>
+          <h2 class="hl-h2">Good spirits to give. Good margaritas to keep.</h2>
+          <p class="hl-story__p">
+            Estrato is a Mexican agave spirit made with 100% Blue Weber agave, additive free, and double-distilled in
+            Tequila, Jalisco.
+          </p>
+          <dl class="hl-facts">
+            {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+          </dl>
+          <div class="hl-recipe">
+            <h3>Your holiday margarita</h3>
+            <p>{recipe.join(" · ")}. Shake with ice and strain over fresh ice.</p>
+            <a href="/cocktails/margarita/">Full recipe</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      {quotes.length > 0 && (
+        <section class="hl-quotes" id="reviews" aria-labelledby="quotes-h">
+          <div class="hl-quotes__wrap">
+            <p class="hl-eyebrow">From people who pour it</p>
+            <h2 class="hl-h2" id="quotes-h">What people are saying.</h2>
+            <ul class="hl-quotes__grid">
+              {quotes.map((q) => (
+                <li>
+                  <figure class="hl-quote">
+                    <span class="hl-quote__mark" aria-hidden="true">&ldquo;</span>
+                    <blockquote><p>{q.quote}</p></blockquote>
+                    <figcaption>{q.by}{q.role && <span>{q.role}</span>}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <!-- BEHIND THE BAR -->
+      <section class="hl-bar" aria-labelledby="bar-h">
+        <div class="hl-bar__wrap">
+          <div class="hl-bar__head">
+            <p class="hl-eyebrow">Behind the bar</p>
+            <h2 class="hl-h2" id="bar-h">Made to mix.</h2>
+            <p class="hl-bar__p">Estrato keeps the builds familiar: pour, stir, serve. The same bottle works on a busy back bar and on your holiday table.</p>
+          </div>
+          <ol class="hl-bar__seq">
+            {barFrames.map((f) => (
+              <li>
+                <figure>
+                  <Image src={f.img} alt={f.alt} widths={[360, 560, 800]} sizes="(max-width: 860px) 80vw, 30vw" />
+                  <figcaption>{f.step}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <!-- OFFER, again -->
+      <section class="hl-close" id="pair">
+        <div class="hl-close__box">
+          <p class="hl-eyebrow">The Estrato Holiday Pair</p>
+          <h2 class="hl-h2 hl-close__h">One to give.<br /><span>One for you.</span></h2>
+          <p class="hl-offer__label">Two 750 <span class="nc">mL</span> bottles for</p>
+          <p class="hl-offer__price"><span class="hl-offer__cur">$</span>{PAIR_PRICE_STR}</p>
+          <p class="hl-offer__each">${BOTTLE_PRICE_STR} per bottle</p>
+          <button class="hl-btn" type="button" data-bn-add data-bn-qty={PAIR_QTY}>Get the Holiday Pair <span aria-hidden="true">&#8594;</span></button>
+          <p class="hl-fine">{fine}</p>
+          <p class="hl-close__resp">Enjoy responsibly.</p>
+        </div>
+      </section>
+    </main>
+
+    <LandingFooter links={[...links, ["The Holiday Pair", "#pair"]]} cta="Get the Holiday Pair" />
+  </div>
+</Base>
+
+<style>
+  .hl {
+    --hl-cream: #fbf3e3;
+    --hl-cream-2: #f6ead4;
+    --hl-red: #b8231f;
+    --hl-red-dark: #931a16;
+    --hl-ink: #171310;
+    --hp-cream: var(--hl-cream); /* LandingHeader background */
+    --hp-orange: var(--hl-red); /* LandingHeader / LandingFooter buttons */
+    background: var(--hl-cream);
+    color: var(--hl-ink);
+    scroll-behavior: smooth;
+  }
+
+  .hl-eyebrow {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: clamp(0.68rem, 0.62rem + 0.25vw, 0.82rem);
+    color: var(--hl-red);
+  }
+  .hl-h2 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.98;
+    letter-spacing: 0.01em;
+    font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem);
+  }
+
+  /* ---- hero ---- */
+  .hl-hero {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 4vw, 3.5rem) clamp(1rem, 4vw, 3rem) clamp(2rem, 5vw, 4rem);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "copy art" "offer art";
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    row-gap: clamp(1.25rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+  .hl-hero__copy { grid-area: copy; }
+  .hl-hero__art { grid-area: art; align-self: center; margin: 0; }
+  .hl-offer { grid-area: offer; }
+
+  .hl-hero__title {
+    margin-top: 0.6rem;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: 0.005em;
+    font-size: clamp(3rem, 1.4rem + 6.2vw, 6.6rem);
+  }
+  .hl-hero__title span, .hl-close__h span { color: var(--hl-red); }
+  .hl-hero__lede {
+    margin-top: clamp(0.9rem, 2vw, 1.4rem);
+    max-width: 34rem;
+    font-family: var(--font-mono);
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem);
+    line-height: 1.65;
+  }
+
+  .hl-offer__label {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: clamp(0.78rem, 0.7rem + 0.3vw, 0.95rem);
+  }
+  .nc { text-transform: none; }
+  .hl-offer__price {
+    font-family: var(--font-display);
+    line-height: 1;
+    font-size: clamp(3.6rem, 2rem + 5vw, 5.6rem);
+    color: var(--hl-red);
+  }
+  .hl-offer__cur { font-size: 0.55em; vertical-align: 0.62em; margin-right: 0.04em; }
+  .hl-offer__each {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.05rem);
+  }
+  .hl-btn {
+    margin-top: clamp(1rem, 2vw, 1.4rem);
+    padding: 1.15em 2.4em;
+    background: var(--hl-red);
+    color: #fff7ea;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: clamp(0.8rem, 0.74rem + 0.25vw, 0.92rem);
+    transition: background 0.15s ease;
+  }
+  .hl-btn:hover { background: var(--hl-red-dark); }
+  .hl-btn:disabled { opacity: 0.65; cursor: default; }
+  .hl-fine {
+    margin-top: 0.85rem;
+    max-width: 30rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--ink-soft, #4b443c);
+  }
+
+  .hl-hero__creative { display: block; width: 100%; height: auto; box-shadow: 0 18px 40px -24px rgba(23, 19, 16, 0.45); }
+  .hl-hero__note {
+    margin-top: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft, #4b443c);
+  }
+
+  /* ---- shipping strip ---- */
+  .hl-ship {
+    background: #fff9ef;
+    border-block: 1px solid color-mix(in srgb, var(--hl-ink) 14%, transparent);
+    border-top: 4px solid var(--hl-red);
+    padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem);
+  }
+  .hl-ship__h {
+    max-width: 1280px;
+    margin: 0 auto 0.9rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.82rem;
+  }
+  .hl-ship__grid {
+    max-width: 1280px;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem clamp(1.25rem, 3vw, 2.5rem);
+    font-family: var(--font-mono);
+  }
+  .hl-ship__grid dt { font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; color: var(--hl-red); }
+  .hl-ship__grid dd { margin-top: 0.35rem; font-size: 0.86rem; line-height: 1.6; }
+  .hl-ship__grid a { text-decoration: underline; text-underline-offset: 0.2em; white-space: nowrap; }
+
+  /* ---- product story ---- */
+  .hl-story {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+    display: grid;
+    grid-template-columns: 0.85fr 1fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .hl-story__media { margin: 0; }
+  .hl-story__media :global(img) { display: block; width: 100%; height: auto; max-height: 720px; object-fit: cover; }
+  .hl-story__media figcaption { margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-soft, #4b443c); }
+  .hl-story__copy .hl-h2 { margin-top: 0.6rem; }
+  .hl-story__p { margin-top: 1rem; font-family: var(--font-mono); font-size: clamp(0.95rem, 0.86rem + 0.35vw, 1.1rem); line-height: 1.7; max-width: 36rem; }
+  .hl-facts { margin-top: 1.5rem; display: grid; border-top: 2px solid var(--hl-ink); font-family: var(--font-mono); }
+  .hl-facts > div { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid color-mix(in srgb, var(--hl-ink) 18%, transparent); }
+  .hl-facts dt { font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.7rem; color: var(--hl-red); padding-top: 0.15rem; }
+  .hl-facts dd { font-size: 0.95rem; }
+  .hl-recipe { margin-top: 1.75rem; padding: 1.1rem 1.25rem; background: #fff9ef; border-left: 4px solid var(--hl-red); font-family: var(--font-mono); }
+  .hl-recipe h3 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; font-size: 1.35rem; letter-spacing: 0.01em; }
+  .hl-recipe p { margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.65; }
+  .hl-recipe a { display: inline-block; margin-top: 0.55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.7rem; border-bottom: 2px solid var(--hl-red); padding-bottom: 0.15rem; }
+
+  /* ---- testimonials ---- */
+  .hl-quotes { padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem); background: #fff9ef; border-top: 4px solid var(--hl-red); }
+  .hl-quotes__wrap { max-width: 1280px; margin-inline: auto; }
+  .hl-quotes .hl-h2 { margin-top: 0.5rem; }
+  .hl-quotes__grid {
+    list-style: none;
+    margin-top: clamp(1.25rem, 3vw, 2.25rem);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(1rem, 2.5vw, 1.75rem);
+  }
+  .hl-quote {
+    height: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    background: var(--hl-cream);
+    border: 1px solid color-mix(in srgb, var(--hl-ink) 16%, transparent);
+    border-top: 4px solid var(--hl-red);
+  }
+  .hl-quote__mark { font-family: var(--font-display); font-size: 3.6rem; line-height: 0.6; color: var(--hl-red); height: 1.6rem; }
+  .hl-quote blockquote { margin: 0; flex: 1; }
+  .hl-quote blockquote p { font-family: var(--font-mono); font-size: clamp(0.92rem, 0.86rem + 0.25vw, 1.02rem); line-height: 1.7; }
+  .hl-quote figcaption { font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; }
+  .hl-quote figcaption span {
+    display: block;
+    margin-top: 0.15rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 0.66rem;
+    color: var(--hl-red);
+  }
+
+  /* ---- behind the bar ---- */
+  .hl-bar { padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem); }
+  .hl-bar__wrap { max-width: 1280px; margin-inline: auto; }
+  .hl-bar__head { max-width: 44rem; }
+  .hl-bar__head .hl-h2 { margin-top: 0.5rem; }
+  .hl-bar__p { margin-top: 0.9rem; font-family: var(--font-mono); font-size: clamp(0.92rem, 0.86rem + 0.25vw, 1.05rem); line-height: 1.7; }
+  .hl-bar__seq {
+    list-style: none;
+    margin-top: clamp(1.25rem, 3vw, 2.25rem);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+  }
+  .hl-bar__seq figure { margin: 0; position: relative; }
+  .hl-bar__seq :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: brightness(1.08) contrast(1.02);
+    box-shadow: 0 18px 40px -26px rgba(23, 19, 16, 0.55);
+  }
+  .hl-bar__seq figcaption {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.4em 0.8em;
+    background: var(--hl-red);
+    color: #fff7ea;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.7rem;
+  }
+
+  /* ---- closing offer ---- */
+  .hl-close { padding: 0 clamp(1rem, 4vw, 3rem) clamp(2.5rem, 6vw, 5rem); }
+  .hl-close__box {
+    max-width: 760px;
+    margin-inline: auto;
+    text-align: center;
+    background: #fff9ef;
+    border: 2px solid var(--hl-red);
+    outline: 6px solid #fff9ef;
+    box-shadow: 0 0 0 8px var(--hl-red);
+    padding: clamp(1.75rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  }
+  .hl-close__h { margin: 0.6rem 0 1.1rem; font-size: clamp(2.4rem, 1.4rem + 4vw, 4.4rem); }
+  .hl-close .hl-fine { margin-inline: auto; }
+  .hl-close__resp { margin-top: 0.4rem; font-family: var(--font-mono); font-weight: 700; font-size: 0.78rem; }
+
+  @media (max-width: 860px) {
+    .hl-hero { grid-template-columns: 1fr; grid-template-areas: "copy" "offer" "art"; grid-template-rows: none; }
+    .hl-hero { row-gap: 1rem; }
+    .hl-hero__lede { margin-top: 0.7rem; line-height: 1.55; }
+    .hl-ship__grid { grid-template-columns: 1fr; }
+    .hl-story { grid-template-columns: 1fr; }
+    .hl-quotes__grid { grid-template-columns: 1fr; }
+    .hl-bar__seq { grid-template-columns: repeat(3, 70vw); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; }
+    .hl-bar__seq li { scroll-snap-align: start; }
+    .hl-story__media :global(img) { max-height: 520px; }
+    .hl-btn { width: 100%; }
+    .hl-close .hl-btn { width: auto; }
+  }
+  @media (max-width: 520px) {
+    .hl-facts > div { grid-template-columns: 6.5rem 1fr; }
+    .hl-close .hl-btn { width: 100%; }
+  }
+</style>
